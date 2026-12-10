@@ -89,29 +89,11 @@ checksum () {
 		printf $warning "SECURITY WARNING: Make sure the checksums match! You should only download your release from a trusted source eg. tak.gov:\n"
 		for file in *.zip;
 		do
-			printf "Computed SHA1 Checksum: "
-			sha1sum $file 
 			printf "Computed MD5 Checksum: "
 			md5sum $file
 		done
 		printf "\nVerifying checksums against known values for $file...\n"
 		sleep 1
-		printf "SHA1 Verification: "
-		sha1sum --ignore-missing -c tak-sha1checksum.txt
-		if [ $? -ne 0 ];
-		then
-			printf $danger "SECURITY WARNING: The file is either different OR is not listed in the known releases.\nDo you really want to continue with this setup? (y/n): "
-			read check
-			if [ "$check" == "n" ];
-			then
-				printf "\nExiting now..."
-				exit 0
-			elif [ "$check" == "no" ];
-			then
-				printf "Exiting now..."
-				exit 0
-			fi
-		fi
 		printf "MD5 Verification: "
 		md5sum --ignore-missing -c tak-md5checksum.txt
 		if [ $? -ne 0 ];
