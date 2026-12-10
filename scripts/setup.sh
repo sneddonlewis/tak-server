@@ -25,7 +25,7 @@ if ! docker ps &>/dev/null; then
 	exit 1
 fi
 
-printf $success "\nTAK server setup script sponsored by CloudRF.com - \"The API for RF\"\n"
+printf $success "\nTAK Server setup script\n"
 printf $info "\nStep 1. Download the official docker image as a zip file from https://tak.gov/products/tak-server \nStep 2. Place the zip file in this tak-server folder.\n"
 printf $warning "\nYou should install this as a user. Elevated privileges (sudo) are only required to clean up a previous install eg. sudo ./scripts/cleanup.sh\n"
 
@@ -269,14 +269,12 @@ fi
 
 sed -i "s%\`awk '/MemTotal/ {print \$2}' /proc/meminfo\`%$mem%g" tak/setenv.sh
 
-# Commented out since everyone just kept hitting enter x4. dumb=dumb
-
 ## Set variables for generating CA and client certs
-#printf $warning "SSL setup. Hit enter (x4) to accept the defaults:\n"
-#read -p "Country (for cert generation). Default [US] : " country
-#read -p "State (for cert generation). Default [state] : " state
-#read -p "City (for cert generation). Default [city]: " city
-#read -p "Organizational Unit (for cert generation). Default [org]: " orgunit
+printf $warning "SSL setup. Hit enter (x4) to accept the defaults:\n"
+read -p "Country (for cert generation). Default [GB] : " country
+read -p "State (for cert generation). Default [North Yorkshire] : " state
+read -p "City (for cert generation). Default [Topcliffe]: " city
+read -p "Organizational Unit (for cert generation). Default [4RA]: " orgunit
 
 if [ -z "$country" ];
 then
@@ -285,32 +283,32 @@ fi
 
 if [ -z "$state" ];
 then
-	state="Warwickshire"
+	state="North Yorkshire"
 fi
 
 if [ -z "$city" ];
 then
-	city="Coventry" # British joke
+	city="Topcliffe"
 fi
 
 if [ -z "$orgunit" ];
 then
-	orgunit="TAK"
+	orgunit="4RA"
 fi
 
 # Update local env
-export COUNTRY=$country
-export STATE=$state
-export CITY=$city
-export ORGANIZATIONAL_UNIT=$orgunit
+export COUNTRY="$country"
+export STATE="$state"
+export CITY="$city"
+export ORGANIZATIONAL_UNIT="$orgunit"
 
 
 # Writes variables to a .env file for docker-compose
 cat << EOF > .env
-COUNTRY=$country
-STATE=$state
-CITY=$city
-ORGANIZATIONAL_UNIT=$orgunit
+COUNTRY="$country"
+STATE="$state"
+CITY="$city"
+ORGANIZATIONAL_UNIT="$orgunit"
 EOF
 
 ### Update cert-metadata.sh with configured country. Fallback to US if variable not set.
