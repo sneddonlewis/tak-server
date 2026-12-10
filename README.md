@@ -1,5 +1,10 @@
 # TAK SERVER
 
+# Fixes
+- DB health check has critical dependency on openssl.config but does not exist so needs removed from text file
+- tak server health check does not get the password for admin cert to perform https requests
+- setup script also runs, these should be separated
+
 This is a Docker wrapper for an official 'OG' TAK server from [TAK Product Center](https://tak.gov/) intended for beginners. It will give you a turnkey TAK server with SSL which works with ATAK, iTAK, WinTAK.
 
 ## IMPORTANT: Download the Official TAK Release
