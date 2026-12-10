@@ -336,6 +336,8 @@ STATE="$state"
 CITY="$city"
 ORGANIZATIONAL_UNIT="$orgunit"
 VIDEO_ADVERTISED_HOST=192.168.0.41
+ADMIN_CERT_NAME="admin"
+ADMIN_CERT_PASS="atakatak"
 EOF
 
 ### Update cert-metadata.sh with configured country. Fallback to US if variable not set.
