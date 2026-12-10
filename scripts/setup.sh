@@ -155,19 +155,7 @@ if ! command -v unzip
 then
 	if ! command -v 7z
 	then
-		printf $danger "\n .----------------.  .----------------.  .----------------.  .----------------.\n" 
-		printf $danger "| .--------------. || .--------------. || .--------------. || .--------------. |\n"
-		printf $danger "| |  _______     | || |  _________   | || |  _________   | || | ____    ____ | |\n"
-		printf $danger "| | |_   __ \    | || | |  _   _  |  | || | |_   ___  |  | || ||_   \  /   _|| |\n"
-		printf $danger "| |   | |__) |   | || | |_/ | | \_|  | || |   | |_  \_|  | || |  |   \/   |  | |\n"
-		printf $danger "| |   |  __ /    | || |     | |      | || |   |  _|      | || |  | |\  /| |  | |\n"
-		printf $danger "| |  _| |  \ \_  | || |    _| |_     | || |  _| |_       | || | _| |_\/_| |_ | |\n"
-		printf $danger "| | |____| |___| | || |   |_____|    | || | |_____|      | || ||_____||_____|| |\n"
-		printf $danger "| |              | || |              | || |              | || |              | |\n"
-		printf $danger "| '--------------' || '--------------' || '--------------' || '--------------' |\n"
-		printf $danger " '----------------'  '----------------'  '----------------'  '----------------' \n"
 		printf $danger "You require either unzip OR 7z to decompress the TAK release\n"
-		printf $danger "https://github.com/Cloud-RF/tak-server/blob/main/README.md\n"
 		exit 1
 	else
 		7z x $release.zip -o/tmp/takserver
@@ -178,19 +166,7 @@ fi
 
 if [ ! -d "/tmp/takserver/$release/tak" ] 
 then
-	printf $danger "\n .----------------.  .----------------.  .----------------.  .----------------.\n" 
-	printf $danger "| .--------------. || .--------------. || .--------------. || .--------------. |\n"
-	printf $danger "| |  _______     | || |  _________   | || |  _________   | || | ____    ____ | |\n"
-	printf $danger "| | |_   __ \    | || | |  _   _  |  | || | |_   ___  |  | || ||_   \  /   _|| |\n"
-	printf $danger "| |   | |__) |   | || | |_/ | | \_|  | || |   | |_  \_|  | || |  |   \/   |  | |\n"
-	printf $danger "| |   |  __ /    | || |     | |      | || |   |  _|      | || |  | |\  /| |  | |\n"
-	printf $danger "| |  _| |  \ \_  | || |    _| |_     | || |  _| |_       | || | _| |_\/_| |_ | |\n"
-	printf $danger "| | |____| |___| | || |   |_____|    | || | |_____|      | || ||_____||_____|| |\n"
-	printf $danger "| |              | || |              | || |              | || |              | |\n"
-	printf $danger "| '--------------' || '--------------' || '--------------' || '--------------' |\n"
-	printf $danger " '----------------'  '----------------'  '----------------'  '----------------' \n"
 	printf $danger "A decompressed folder was NOT found at /tmp/takserver/$release\n"
-	printf $danger "https://github.com/Cloud-RF/tak-server/blob/main/README.md\n"
 	exit 1
 fi
 
