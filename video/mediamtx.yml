@@ -1,0 +1,60 @@
+# General
+logLevel: info
+
+# Authentication
+authMethod: internal
+
+authInternalUsers:
+  # Deny unauthenticated access
+  - user: any
+    pass:
+    ips: []
+    permissions: []
+
+  # Devices and applications that publish video
+  - user: publisher
+    pass: password
+    ips: []
+    permissions:
+      - action: publish
+        path: "~^.+$"
+
+  # Clients that view video
+  - user: viewer
+    pass: password
+    ips: []
+    permissions:
+      - action: read
+        path: "~^.+$"
+
+# RTSP
+rtsp: true
+rtspTransports: [udp, tcp]
+rtspEncryption: "no"
+rtspAddress: :8554
+rtpAddress: :8000
+rtcpAddress: :8001
+
+# RTMP
+rtmp: true
+rtmpAddress: :1935
+
+# HLS
+hls: true
+hlsAddress: :8888
+
+# WebRTC
+webrtc: true
+webrtcAddress: :8889
+webrtcEncryption: false
+webrtcLocalUDPAddress: :8189
+webrtcIPsFromInterfaces: false
+
+# SRT
+srt: true
+srtAddress: :8890
+
+# Video paths
+pathDefaults:
+  source: publisher
+  record: false

@@ -33,6 +33,25 @@ services:
     depends_on:
       - db
     restart: unless-stopped
+  mediamtx:
+    image: bluenviron/mediamtx:1.22.1
+    restart: unless-stopped
+    environment:
+      MTX_RTSPTRANSPORTS: "udp,tcp"
+      MTX_WEBRTCADDITIONALHOSTS: ${VIDEO_ADVERTISED_HOST}
+    volumes:
+      - "./video/mediamtx.yml:/mediamtx.yml:ro"
+    ports:
+      - "8554:8554/tcp"       # RTSP control
+      - "8000:8000/udp"       # RTSP RTP media
+      - "8001:8001/udp"       # RTSP RTCP
+      - "1935:1935/tcp"       # RTMP
+      - "8888:8888/tcp"       # HLS
+      - "8889:8889/tcp"       # WebRTC
+      - "8189:8189/udp"       # WebRTC media
+      - "8890:8890/udp"       # SRT
+    networks:
+      - tak
 volumes:
   db_data:
 networks:

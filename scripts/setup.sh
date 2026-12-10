@@ -329,11 +329,13 @@ export ORGANIZATIONAL_UNIT="$orgunit"
 
 
 # Writes variables to a .env file for docker-compose
+# TODO - change this VIDEO_ADVERTISED_HOST to the correct host or DNS name
 cat << EOF > .env
 COUNTRY="$country"
 STATE="$state"
 CITY="$city"
 ORGANIZATIONAL_UNIT="$orgunit"
+VIDEO_ADVERTISED_HOST=192.168.0.41
 EOF
 
 ### Update cert-metadata.sh with configured country. Fallback to US if variable not set.
