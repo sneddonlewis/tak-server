@@ -262,13 +262,6 @@ printf "  Interface: %s\n" "$eth_interface"
 printf "  IP address: %s\n" "$selected_ip"
 printf "  Type:      %s\n" "$type"
 
-read -r -p "Use this interface for TAK Server? (y/n): " confirm
-
-if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
-    printf "\nSetup cancelled.\n"
-    exit 1
-fi
-
 IP="$selected_ip"
 
 #NIC=$(route | grep default | awk '{print $8}' | head -n 1)
