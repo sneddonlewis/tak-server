@@ -347,11 +347,11 @@ docker container ls
 printf $warning "\n\nImport the $user.p12 certificate from this folder to your browser's certificate store as per the README.md file\n"
 printf $success "Login at https://$IP:8443 with your admin account. No need to run the /setup step as this has been done.\n" 
 printf $info "Certificates and .zip data packages are in tak/certs/files \n\n" 
-printf $success "Setup script sponsored by CloudRF.com - \"The API for RF\"\n\n"
-printf $danger "---------PASSWORDS----------------\n\n"
-printf $danger "Admin user name: $user\n" # Web interface default user name
-printf $danger "Admin password: $password\n" # Web interface default random password created during setup
-printf $danger "PostgreSQL password: $pgpassword\n\n" # PostgreSQL password randomly generated during set up
-printf $danger "---------PASSWORDS----------------\n\n"
+printf $success "Setup script completed successfully.\n\n"
+printf $success"---------PASSWORDS----------------\n\n"
+printf $success "Admin user name: $user\n" # Web interface default user name
+printf $success "Admin password: $password\n" # Web interface default random password created during setup
+printf $success "PostgreSQL password: $pgpassword\n\n" # PostgreSQL password randomly generated during set up
+printf $success "---------PASSWORDS----------------\n\n"
 printf $warning "MAKE A NOTE OF YOUR PASSWORDS. THEY WON'T BE SHOWN AGAIN.\n"
 printf $info "Docker containers should automatically start with the Docker service from now on.\n"
