@@ -79,7 +79,6 @@ tak_folder () {
 	fi 
 }
 
-
 checksum () {
 	printf "\nChecking for TAK server release files (..RELEASE.zip) in the directory....\n"
 	sleep 1
@@ -151,7 +150,7 @@ fi
 export PATH=$PATH:/sbin
 if ! command -v ifconfig
 then
-	printf $danger "\nRTFM: You need net-tools: apt-get install net-tools\n"
+	printf $danger "\nRequire net-tools: apt-get install net-tools\n"
 	exit 1
 fi
 
