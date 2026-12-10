@@ -10,13 +10,8 @@ color success 92m
 color warning 93m 
 color danger 91m 
 
-DOCKER_COMPOSE="docker-compose"
-
-if ! command -v docker-compose
-then
-	DOCKER_COMPOSE="docker compose"
-	echo "Docker compose command set to new style $DOCKER_COMPOSE"
-fi
+# Always use new style docker compose command over `docker-compose`
+DOCKER_COMPOSE="docker compose"
 
 # Docker test
 if ! docker ps &>/dev/null; then

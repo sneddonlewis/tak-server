@@ -1,12 +1,7 @@
 #!/bin/bash
 
-DOCKER_COMPOSE="docker-compose"
-
-if ! command -v docker-compose
-then
-        DOCKER_COMPOSE="docker compose"
-        echo "Docker compose command set to new style $DOCKER_COMPOSE"
-fi
+# Always use new style docker compose command over `docker-compose`
+DOCKER_COMPOSE="docker compose"
 
 $DOCKER_COMPOSE down
 docker volume rm --force tak-server_db_data
