@@ -1,0 +1,94 @@
+## Environment variables outside image context
+ARG BASE_REGISTRY=docker.io
+ARG BASE_DEPLOY_IMAGE=library/eclipse-temurin
+ARG BASE_DEPLOY_TAG=25.0.5.1_2-jdk-ubi10-minimal
+
+####################################################################################################
+
+## Base deploy image
+FROM ${BASE_REGISTRY}/${BASE_DEPLOY_IMAGE}:${BASE_DEPLOY_TAG} AS deploy_container
+
+USER root
+
+# Setup repository configurations and security keys first
+COPY tak/security/rpms/repos/* /etc/yum.repos.d/
+COPY tak/security/rpms/signatures /opt/signatures
+
+# Remove legacy/PowerTools repos if present (Rocky CRB transition)
+RUN rm -f /etc/yum.repos.d/Rocky-Linux-PowerTools.repo
+
+# Install official EPEL 10 and download Rocky 10 GPG keys
+RUN mkdir -p /etc/pki/rpm-gpg && \
+    curl -fsSL -o /etc/pki/rpm-gpg/RPM-GPG-KEY-rockyofficial \
+        https://dl.rockylinux.org/pub/rocky/RPM-GPG-KEY-rockyofficial && \
+    curl -fsSL -o /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10 \
+        https://dl.rockylinux.org/pub/rocky/RPM-GPG-KEY-Rocky-10 && \
+    rpm -Uvh https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
+
+# Adding repositories with strict GPG verification
+RUN printf '%s\n' \
+        '[rocky-baseos]' \
+        'name=Rocky Linux $releasever - BaseOS' \
+        'baseurl=https://download.rockylinux.org/pub/rocky/10/BaseOS/$basearch/os/' \
+        'gpgcheck=1' \
+        'enabled=0' \
+        'gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10' \
+        > /etc/yum.repos.d/rocky-baseos.repo && \
+    printf '%s\n' \
+        '[rocky-appstream]' \
+        'name=Rocky Linux $releasever - AppStream' \
+        'baseurl=https://download.rockylinux.org/pub/rocky/10/AppStream/$basearch/os/' \
+        'gpgcheck=1' \
+        'enabled=0' \
+        'gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10' \
+        > /etc/yum.repos.d/rocky-appstream.repo && \
+    printf '%s\n' \
+        '[rocky-crb]' \
+        'name=Rocky Linux $releasever - CRB' \
+        'baseurl=https://download.rockylinux.org/pub/rocky/10/CRB/$basearch/os/' \
+        'gpgcheck=1' \
+        'enabled=0' \
+        'gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10' \
+        > /etc/yum.repos.d/rocky-crb.repo
+
+RUN echo -e "\nexclude=openssl* openssl-fips-provider* curl* libcurl*" >> /etc/dnf/dnf.conf
+
+RUN microdnf update -y --disableplugin=subscription-manager --nodocs && \
+    microdnf install -y --disableplugin=subscription-manager --nodocs \
+        net-tools \
+        netcat \
+        vim \
+        unzip \
+        stunnel \
+        shadow-utils \
+    && microdnf clean all \
+    && rm -rf /var/cache/yum
+
+# TAK Server has no NFS/NIS, mDNS, DNS-server or DHCP-server dependency. Make sure none of the
+# packages that provide those listeners (rpcbind 111, avahi 5353, dnsmasq/named 53, dhcpd/kea 67)
+# ship in the image, whether inherited from the base image or pulled in as a dependency.
+# The build fails if one of them cannot be removed.
+RUN for pkg in rpcbind nfs-utils avahi dnsmasq bind dhcp-server kea; do \
+        if rpm -q "$pkg" >/dev/null 2>&1; then rpm -e "$pkg"; fi; \
+    done \
+    && ! rpm -q rpcbind nfs-utils avahi dnsmasq bind dhcp-server kea | grep -v 'is not installed'
+
+# Clean up temporary package exclusions from dnf.conf
+RUN sed -i '/exclude=openssl\*/d' /etc/dnf/dnf.conf
+
+# Add TAK user
+RUN useradd -g 0 -u 1001 tak \
+    && usermod -a -G root tak
+
+USER tak:0
+COPY --chown=tak:0 tak/ /opt/tak
+
+RUN chmod u=rwx /opt/tak \
+    && find /opt/tak/ -type d -exec chmod u=rwx {} \; \
+    && find /opt/tak/ -type f -name "*.*" -exec chmod u=rw {} \; \
+    && find /opt/tak/ -type f -name "*.sh" -exec chmod u=rx {} \;
+
+HEALTHCHECK --start-period=120s --interval=30s --timeout=30s --retries=10 CMD /opt/tak/health/takserver/health_check.sh || exit 1
+
+# Default startup executable
+ENTRYPOINT ["/bin/bash", "-c", "/opt/tak/configureInDocker.sh init |& tee /opt/tak/logs/takserver.log"]
