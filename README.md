@@ -1,9 +1,6 @@
 # TAK SERVER
 
-![TAK logo](img/tak.jpg)
-
 This is a Docker wrapper for an official 'OG' TAK server from [TAK Product Center](https://tak.gov/) intended for beginners. It will give you a turnkey TAK server with SSL which works with ATAK, iTAK, WinTAK.
-
 
 ## IMPORTANT: Download the Official TAK Release
 
@@ -16,8 +13,6 @@ Please follow account registration process, and once completed go to the link ab
 The integrity of the release will be checked at setup against the MD5/SHA1 checksums in this repo. **THESE MUST MATCH**. If they do not match, **DO NOT** proceed unless you trust the release. 
 
 Old releases are a security risk as they contain known vulnerabilities. For more information, read the big red notices on tak.gov
-
-![TAK release download](img/tak-server-download.jpg)
 
 ## TAK Server Release Checksums
 
@@ -117,7 +112,6 @@ For more information on using TAK server refer to [the documentation on the TAK 
 ### NIC selection
 The interactive network interface prompt requires you to select your interface. Ensure this is the interface on which you want clients to access the service. For a wired network it's likely en* or eth*.
 
-    Choose your TAK SERVER network interface wisely...
     1) enp5s0
     2) virbr0
     3) virbr0-nic
@@ -147,7 +141,6 @@ Import the admin.p12 certificate from this folder to your browser as per the REA
 Login at https://10.0.0.6:8443 with your admin account. No need to run the /setup step as this has been done.
 Certificates and *CERT DATA PACKAGES* are in tak/certs/files 
 
-Setup script sponsored by CloudRF.com - "The API for RF"
 
 ---------PASSWORDS----------------
 

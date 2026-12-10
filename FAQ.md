@@ -1,22 +1,3 @@
-# FREQUENTLY ASKED QUESTIONS
-
-## docker-compose not found?
-If you have definitely installed Docker, try "docker compose" (with a space). This pointless modification broke scripts around the world but it's only Docker right!
-We have fixed this in the latest script to handle both.
-
-## Where are the docs?
-
-You can find the PDF manual in the tak/docs folder and get help from *community volunteers* via the TAK Discord server. If you ask a bone FAQ already covered in the manual, or demand urgent assistance, expect to get some grief. **RTFM and be patient**.
-
-## How do I start over?
-```
-sudo ./scripts/cleanup.sh
-```
-
-This script will stop the TAK Server container, remove the mapped database volume and remove the folder "tak" which is created in the project root directory (cloned from github) during the setup process. 
-
-WARNING: If you have data in an existing TAK database container it will be lost.
-
 ## How do I make a new certificate for my EUDs?
 
 You can generate certificates making use of the command below which runs the `makeCert.sh` script:
@@ -52,7 +33,6 @@ Ensure the admin.p12 file is owned by you. Use the atakatak password when prompt
 
 ## Edit the HTML
 WARNING: You may break your server. Use at your own risk:
-![meh](img/allyourtak.png "All your tak")
 
 The following command, run from inside the TAK container will extract HTML to a folder structure so you can edit it. Once done, copy back the modified file(s).
 
@@ -65,13 +45,6 @@ Once copied over, reload your interface and enjoy :)
 ## How can I upload a data package to Marti sync?
 This is uber-secret.
 A successful POST will return a JSON message containing a SHA256 hash. This hash is the unique filename on the server
-
-## Why was the license changed
-
-The GPL3.0 license was replaced with the more permissive MIT license in July 2025 since we learnt lawyers were making an unreasonable amount of amendments to Tak Server's GPL3.0 section 7 (Additional Terms) to further complicate the already complex licensing situtation. 
-
-We replaced the complex GPL3.0 license with a simple one which doesn't obligate users to do anything (or require input from a lawyer).
-
 
 ### Upload
 
