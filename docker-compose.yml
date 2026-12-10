@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: ./docker/amd64/Dockerfile.hardened-takserver-db
     volumes:
-      - "db_data:/var/lib/postgresql/data:z"
+      - "db_data:/var/lib/postgresql/data"
       - "./tak:/opt/tak:z"
     networks:
       tak:
