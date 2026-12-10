@@ -132,8 +132,13 @@ checksum
 
 release=$(ls -hl *.zip | awk '{print $9}' | cut -d. -f -2)
 
-printf $warning "\nPausing to let you know release version $release will be setup in 5 seconds.\nIf this is wrong, hit Ctrl-C now..." 
-sleep 5
+printf "$warning\nRelease version $release will be set up. Continue? (y/n): "
+read -r confirm
+
+if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+    printf "\nSetup cancelled.\n"
+    exit 0
+fi
 
 
 ## Set up directory structure
