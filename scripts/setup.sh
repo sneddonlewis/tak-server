@@ -38,24 +38,22 @@ then
 	printf "\nBuilding for arm64...\n" "info"
 fi
 
+### Check if required ports are in use by anything other than Docker
+check_ports() {
 
-### Check if required ports are in use by anything other than docker
-netstat_check () {
-	
-	ports=(5432 8089 8443 8444 8446 9000 9001)
-	
-	for i in ${ports[@]};
-	do
-		netstat -lant | grep -w $i
-		if [ $? -eq 0 ];
-		then
-			printf $warning "\nAnother process is still using port $i. Either wait or use 'sudo netstat -plant' to find it, then 'ps aux' to get the PID and 'kill PID' to stop it and try again\n"
-			exit 0
-		else
-			printf $success "\nPort $i is available.."
-		fi
-	done
-	
+    ports=(5432 8089 8443 8444 8446 9000 9001)
+
+    for i in "${ports[@]}";
+    do
+        if ss --numeric --listening --tcp --no-header "sport = :$i" | grep -q .;
+        then
+            printf "$warning\nPort $i is already in use. Check which process is using it with: sudo ss -lntp 'sport = :$i'\n"
+            exit 1
+        else
+            printf "$success\nPort $i is available."
+        fi
+    done
+
 }
 
 tak_folder () {
@@ -137,7 +135,7 @@ checksum () {
 	fi
 }
 
-netstat_check
+check_ports
 tak_folder
 if [ -d "tak" ] 
 then
