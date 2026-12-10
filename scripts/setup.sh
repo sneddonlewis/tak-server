@@ -217,6 +217,9 @@ fi
 mv -f /tmp/takserver/$release/tak ./
 chown -R $USER:$USER tak
 
+# Ensure Hardened startup scripts are executable
+find tak -type f -name '*.sh' -exec chmod a+x {} +
+
 # This config uses a docker alias of postgresql://tak-database:5432/
 cp ./CoreConfig.xml ./tak/CoreConfig.xml
 
