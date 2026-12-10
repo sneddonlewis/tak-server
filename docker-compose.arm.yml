@@ -2,7 +2,7 @@ services:
   db:
     build:
       context: .
-      dockerfile: ./docker/arm64/Dockerfile.takserver-db
+      dockerfile: ./docker/amd64/Dockerfile.hardened-takserver-db
     volumes:
       - "db_data:/var/lib/postgresql/data:z"
       - "./tak:/opt/tak:z"
@@ -14,7 +14,7 @@ services:
   tak:
     build:
       context: .
-      dockerfile: ./docker/arm64/Dockerfile.takserver
+      dockerfile: ./docker/amd64/Dockerfile.hardened-takserver-db
     env_file:
       - .env
     volumes:
