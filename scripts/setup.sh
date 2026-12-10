@@ -192,17 +192,84 @@ password=$pwd"Meh1!"
 pgpwd="$(LC_ALL=C tr -dc '[:alpha:][:digit:]' </dev/urandom | head -c 125)"
 pgpassword=$pgpwd"Meh1!"
 
-# Interactive NIC selection by C-onethirtyseven
-interfaces=$(ip link show | awk -F': ' '{print $2}' | grep -v '^lo')
-printf $danger "Choose your TAK SERVER network interface wisely...\n"
-select eth_interface in $interfaces; do
-if [ -n "$eth_interface" ]; then
-printf $success "You chose $eth_interface"
-break
-else
-printf $danger "Not the cup of the carpenter. Choose wiser."
+# Interactive network interface selection
+printf "\n%s\n" "Network configuration"
+printf "%s\n\n" "Select the network interface that TAK Server clients will use to connect to this server."
+printf "%s\n\n" "Choose an interface with an IP address reachable by your TAK clients."
+
+interfaces=()
+
+while IFS= read -r line; do
+    name=$(awk -F': ' '{print $2}' <<< "$line" | cut -d'@' -f1)
+
+    # Skip loopback
+    [[ "$name" == "lo" ]] && continue
+
+    ip_address=$(ip -4 -o addr show dev "$name" scope global | awk '{print $4}' | cut -d/ -f1 | head -n1)
+
+    state=$(ip -o link show dev "$name" | awk '{print $9}')
+
+    case "$name" in
+        en*|eth*) type="Ethernet" ;;
+        wl*)      type="Wi-Fi" ;;
+        wwan*)    type="Mobile" ;;
+        *)        type="Other" ;;
+    esac
+
+    interfaces+=("$name|${ip_address:-No IPv4 address}|${type}|${state:-UNKNOWN}")
+
+done < <(ip -o link show)
+
+if [ "${#interfaces[@]}" -eq 0 ]; then
+    printf "$danger\nNo network interfaces found.\n"
+    exit 1
 fi
+
+printf "%-5s %-18s %-18s %-12s %-10s\n" \
+    "No." "Interface" "IPv4 Address" "Type" "State"
+
+printf '%s\n' "----------------------------------------------------------------"
+
+for i in "${!interfaces[@]}"; do
+    IFS='|' read -r name ip_address type state <<< "${interfaces[$i]}"
+    printf "%-5s %-18s %-18s %-12s %-10s\n" \
+        "$((i+1))" "$name" "$ip_address" "$type" "$state"
 done
+
+printf "\n"
+read -r -p "Select interface number: " selection
+
+if [[ ! "$selection" =~ ^[0-9]+$ ]] ||
+   (( selection < 1 || selection > ${#interfaces[@]} )); then
+    printf "$danger\nInvalid selection. Setup cancelled.\n"
+    exit 1
+fi
+
+IFS='|' read -r eth_interface selected_ip type state <<< "${interfaces[$((selection-1))]}"
+
+if [[ "$selected_ip" == "No IPv4 address" ]]; then
+    printf "$danger\nSelected interface has no IPv4 address. Setup cancelled.\n"
+    exit 1
+fi
+
+if [[ "$state" != "UP" ]]; then
+    printf "$danger\nSelected interface is not UP. Setup cancelled.\n"
+    exit 1
+fi
+
+printf "\nSelected network interface:\n"
+printf "  Interface: %s\n" "$eth_interface"
+printf "  IP address: %s\n" "$selected_ip"
+printf "  Type:      %s\n" "$type"
+
+read -r -p "Use this interface for TAK Server? (y/n): " confirm
+
+if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+    printf "\nSetup cancelled.\n"
+    exit 1
+fi
+
+IP="$selected_ip"
 
 #NIC=$(route | grep default | awk '{print $8}' | head -n 1)
 IP=$(ip addr show $eth_interface | grep -m 1 "inet " | awk '{print $2}' | cut -d "/" -f1)
