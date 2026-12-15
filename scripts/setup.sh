@@ -340,6 +340,10 @@ sed -i -e 's/COUNTRY=US/COUNTRY=${COUNTRY}/' $PWD/tak/certs/cert-metadata.sh
 ### Runs through setup, starts both containers
 $DOCKER_COMPOSE --file $DOCKERFILE up  --force-recreate -d
 
+# Allow the TAK container user to write configuration files in /opt/tak
+$DOCKER_COMPOSE exec --user root tak chgrp 0 /opt/tak
+$DOCKER_COMPOSE exec --user root tak chmod 775 /opt/tak
+
 ### Checking if the container is set up and ready to set the certificates
 
 while :
