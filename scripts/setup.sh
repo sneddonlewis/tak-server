@@ -27,6 +27,7 @@ printf $warning "\nYou should install this as a user. Elevated privileges (sudo)
 arch=$(dpkg --print-architecture)
 
 DOCKERFILE=docker-compose.yml
+TAK_HOSTNAME="tak.4ra.org"
 
 # This allows you to set the UID/GID, currently sets to current users
 HOST_UID=$(id -u)
@@ -272,7 +273,7 @@ sed -i "s/password=\".*\"/password=\"${pgpassword}\"/" tak/CoreConfig.xml
 sed -i "s/HOSTIP/$IP/g" tak/CoreConfig.xml
 
 # Replaces takserver.jks with $IP.jks
-sed -i "s/takserver.jks/$IP.jks/g" tak/CoreConfig.xml
+sed -i "s/takserver.jks/$TAK_HOSTNAME.jks/g" tak/CoreConfig.xml
 
 # Better memory allocation:
 # By default TAK server allocates memory based upon the *total* on a machine. 
@@ -361,7 +362,7 @@ do
 	$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeRootCa.sh --ca-name CRFtakserver"
 	if [ $? -eq 0 ];
 	then
-		$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeCert.sh server $IP"
+		$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeCert.sh server $TAK_HOSTNAME"
 		if [ $? -eq 0 ];
 		then
 			$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeCert.sh client $user"	
@@ -426,7 +427,7 @@ cp ./tak/certs/files/ca.pem .
 docker container ls
 
 printf $warning "\n\nImport the $user.p12 certificate from this folder to your browser's certificate store as per the README.md file\n"
-printf $success "Login at https://$IP:8443 with your admin account. No need to run the /setup step as this has been done.\n" 
+printf $success "Login at https://$TAK_HOSTNAME:8443 with your admin account. No need to run the /setup step as this has been done.\n" 
 printf $info "Certificates and .zip data packages are in tak/certs/files \n\n" 
 printf $success "Setup script completed successfully.\n\n"
 printf $success"---------PASSWORDS----------------\n\n"
