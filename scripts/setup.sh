@@ -29,7 +29,7 @@ arch=$(dpkg --print-architecture)
 DOCKERFILE=docker-compose.yml
 
 # This allows you to set the UID/GID, currently sets to current users
-UID=$(id -u)
+HOST_UID=$(id -u)
 GID=$(id -g)
 
 if [ $arch == "arm64" ];
@@ -357,7 +357,7 @@ do
 			then
 				# Set permissions so user can write to certs/files
 				# The ubuntu user has uid 1000 which should map to our host user id 1000. Type 'id' to find yours :)
-				$DOCKER_COMPOSE exec tak bash -c "chown -R $UID:$GID /opt/tak/certs/"
+				#$DOCKER_COMPOSE exec --user root tak chown -R "$HOST_UID:$GID" /opt/tak/certs/
 				#$DOCKER_COMPOSE stop tak
 				break
 			fi
@@ -370,12 +370,12 @@ done
 printf $info "Creating certificates for 2 users in tak/certs/files for a quick setup via TAK's import function\n"
 
 # Make 2 users
-$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeCert.sh client user1"
-$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeCert.sh client user2"
-$DOCKER_COMPOSE exec tak bash -c "chown -R $UID:$GID /opt/tak/certs/"
+#$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeCert.sh client user1"
+#$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeCert.sh client user2"
+# $DOCKER_COMPOSE exec --user root tak chown -R "$HOST_UID:$GID" /opt/tak/certs/
 
-./scripts/certDP.sh $IP user1
-./scripts/certDP.sh $IP user2
+#./scripts/certDP.sh $IP user1
+#./scripts/certDP.sh $IP user2
 
 printf $info "Waiting for TAK server to connect to DB. This should loop several times only...\n"
 #$DOCKER_COMPOSE start tak
