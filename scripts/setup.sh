@@ -273,7 +273,8 @@ sed -i "s/password=\".*\"/password=\"${pgpassword}\"/" tak/CoreConfig.xml
 sed -i "s/HOSTIP/$IP/g" tak/CoreConfig.xml
 
 # Replaces takserver.jks with $IP.jks
-sed -i "s/takserver.jks/$TAK_HOSTNAME.jks/g" tak/CoreConfig.xml
+# sed -i "s/takserver.jks/$TAK_HOSTNAME.jks/g" tak/CoreConfig.xml
+# We don't need the above anymore as we're just gonna leave it as takserver.jks
 
 # Better memory allocation:
 # By default TAK server allocates memory based upon the *total* on a machine. 
@@ -362,7 +363,7 @@ do
 	$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeRootCa.sh --ca-name CRFtakserver"
 	if [ $? -eq 0 ];
 	then
-		$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeCert.sh server $TAK_HOSTNAME"
+		$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeCert.sh server $TAK_HOSTNAME && mv files/$TAK_HOSTNAME.jks files/takserver.jks"
 		if [ $? -eq 0 ];
 		then
 			$DOCKER_COMPOSE exec tak bash -c "cd /opt/tak/certs && ./makeCert.sh client $user"	
