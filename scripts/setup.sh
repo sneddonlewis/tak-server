@@ -253,8 +253,7 @@ if [[ "$selected_ip" == "No IPv4 address" ]]; then
 fi
 
 if [[ "$state" != "UP" ]]; then
-    printf "$danger\nSelected interface is not UP. Setup cancelled.\n"
-    exit 1
+    printf "$danger\nSelected interface is not UP.\n"
 fi
 
 printf "\nSelected network interface:\n"
